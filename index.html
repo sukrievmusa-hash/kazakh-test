@@ -5,6 +5,11 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Қазақ тілі-1 — тренажёр к тесту</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Тренажёр к тесту по казахскому языку (Қазақ тілі‑1) для русских групп первого курса. Случайные 25 вопросов из банка, таймер 30 минут, лёгкие, средние и сложные вопросы, подсказки‑переводы и правила‑закономерности на русском. Похож на онлайн‑тест ЕНТ с разбором ошибок.">
 <style>
 :root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2620;--mute:#7a7064;--line:#e4dccd;--acc:#1f6f5c;--acc2:#e9f3ef;--bad:#b4442f;--bad2:#fbeae6;--warn:#b7791f;--e:#3c8d5a;--m:#c08a1e;--h:#b4442f}
@@ -68,6 +73,8 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <h1>Қазақ тілі-1 · тренажёр</h1>
 <div class="sub">Банк: <span id="bankN"></span> вопросов из файла кафедры (2026–2027). Каждый тест — 25 случайных: 8 лёгких · 8 средних · 9 сложных, 30 минут.</div>
 
+<div class="card hide" id="inst" style="margin-top:0"><div class="row" style="justify-content:space-between"><span><b>Установить как приложение</b><br><span class="goal">Работает без интернета</span></span><button class="btn small" id="instBtn">Установить</button></div></div>
+<div class="card hide" id="ios" style="margin-top:0"><span class="goal">iPhone: Safari → «Поделиться» → «На экран Домой».</span></div>
 <div class="tabs" id="tabs">
  <div class="tab on" data-v="home">Тест</div>
  <div class="tab" data-v="rules">Закономерности</div>
@@ -228,6 +235,13 @@ function renderStudy(){const t=$('sTopic').value,d=$('sDiff').value;
   const list=BANK.filter(q=>(!t||q.t===t)&&(!d||q.d===d));
   $('slist').innerHTML=`<div class="goal">${list.length} вопросов. Правильный ответ выделен зелёным.</div>`+list.map(q=>`<div class="card"><div class="row"><span class="badge d-${q.d}">${DN[q.d]}</span><span class="tag">${TOPICS[q.t].ru}</span><span class="goal">№${q.n} в файле</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div><div><span class="c" style="color:var(--e);font-weight:700">✓ ${esc(q.o[0])}</span></div><div class="goal" style="margin-top:4px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div>${q.note?`<div class="goal">${q.note}</div>`:''}</div>`).join('')}
 $('sTopic').onchange=renderStudy;$('sDiff').onchange=renderStudy;renderStudy();
+
+let DP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('inst').classList.remove('hide')});
+$('instBtn').onclick=async()=>{if(!DP)return;DP.prompt();await DP.userChoice;DP=null;$('inst').classList.add('hide')};
+window.addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
+if(/iphone|ipad/i.test(navigator.userAgent)&&!window.navigator.standalone)$('ios').classList.remove('hide');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
