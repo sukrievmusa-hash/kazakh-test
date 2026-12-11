@@ -77,6 +77,7 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <div class="card hide" id="ios" style="margin-top:0"><span class="goal">iPhone: Safari → «Поделиться» → «На экран Домой».</span></div>
 <div class="tabs" id="tabs">
  <div class="tab on" data-v="home">Тест</div>
+ <div class="tab" data-v="drill">Зубрёжка</div>
  <div class="tab" data-v="rules">Закономерности</div>
  <div class="tab" data-v="study">Все вопросы</div>
 </div>
@@ -131,6 +132,16 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
  <div class="row"><button class="btn" id="again">Новый тест</button><button class="btn sec" id="home2">На главную</button></div>
 </div>
 
+<!-- DRILL -->
+<div id="v-drill" class="hide">
+ <div class="card">
+  <div class="row"><select id="dSet"><option value="pri">Приоритет: самое лёгкое (~124)</option><option value="all">Все вопросы (288)</option></select><button class="btn sec small" id="dReset">Сбросить</button></div>
+  <div class="bar"><i id="dProg" style="width:0"></i></div>
+  <div class="goal" id="dStat"></div>
+ </div>
+ <div class="card" id="dCard"></div>
+ <div class="row" id="dBtns"></div>
+</div>
 <!-- RULES -->
 <div id="v-rules" class="hide"><div id="rules"></div></div>
 
@@ -163,7 +174,7 @@ function gloss(text){
 }
 
 // ---------- views
-function show(v){['home','quiz','res','rules','study'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+function show(v){['home','quiz','res','rules','study','drill'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='quiz'||v==='res')&&t.dataset.v==='home'));window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='home'&&S&&!S.done){show('quiz');return} show(t.dataset.v)});
 
@@ -236,6 +247,46 @@ function renderStudy(){const t=$('sTopic').value,d=$('sDiff').value;
   $('slist').innerHTML=`<div class="goal">${list.length} вопросов. Правильный ответ выделен зелёным.</div>`+list.map(q=>`<div class="card"><div class="row"><span class="badge d-${q.d}">${DN[q.d]}</span><span class="tag">${TOPICS[q.t].ru}</span><span class="goal">№${q.n} в файле</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div><div><span class="c" style="color:var(--e);font-weight:700">✓ ${esc(q.o[0])}</span></div><div class="goal" style="margin-top:4px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div>${q.note?`<div class="goal">${q.note}</div>`:''}</div>`).join('')}
 $('sTopic').onchange=renderStudy;$('sDiff').onchange=renderStudy;renderStudy();
 
+{
+const PRI=['tr','tarih','salt','elik','molsher','olshem','leksika','shylau'];
+let Q=[],cur=null,shown=false;
+const key=q=>'d'+q.n;
+function box(q){const s=store('kz1_drill')||{};return s[key(q)]||0}
+function setBox(q,b){const s=store('kz1_drill')||{};s[key(q)]=b;store('kz1_drill',s)}
+function deck(){const all=$('dSet').value==='all';return BANK.filter(q=>all||PRI.includes(q.t))}
+function next(){
+  const D=deck();const s=store('kz1_drill')||{};
+  const open=D.filter(q=>(s[key(q)]||0)<3);
+  if(!open.length){cur=null;return}
+  const learning=open.filter(q=>(s[key(q)]||0)>0||(s[key(q)]===0&&q.seen));
+  const fresh=open.filter(q=>s[key(q)]===undefined);
+  const weak=open.filter(q=>s[key(q)]===0);
+  const pool=[];
+  if(weak.length)pool.push(...weak.slice(0,6));
+  if(learning.length)pool.push(...learning.slice(0,6));
+  fresh.slice(0,2).forEach(q=>pool.push(q));
+  let c=pool[Math.random()*pool.length|0];
+  if(cur&&c&&c.n===cur.n&&pool.length>1)c=pool.find(x=>x.n!==cur.n);
+  cur=c;
+}
+function render(){
+  const D=deck(),s=store('kz1_drill')||{};
+  const done=D.filter(q=>(s[key(q)]||0)>=3).length;
+  $('dProg').style.width=(done/D.length*100)+'%';
+  $('dStat').textContent=`Выучено ${done} из ${D.length}. «Знаю» 3 раза подряд = выучено.`;
+  if(!cur){next()}
+  if(!cur){$('dCard').innerHTML='<b>Всё выучено 🎉</b><div class="goal">Теперь проходи тесты на вкладке «Тест».</div>';$('dBtns').innerHTML='';return}
+  const q=cur;
+  $('dCard').innerHTML=`<div class="row"><span class="badge d-${q.d}">${DN[q.d]}</span><span class="tag">${TOPICS[q.t].ru}</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div>`+
+   (shown?`<div class="exp"><b>Ответ: ${esc(q.o[0])}</b>${q.note?'<br>'+q.note:''}<div class="goal" style="margin-top:6px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div></div>`:'');
+  $('dBtns').innerHTML=shown?'<button class="btn" id="dKnow">Знаю ✓</button><button class="btn sec" id="dNo">Не знаю ✗</button>':'<button class="btn" id="dShow">Показать ответ</button>';
+  if(shown){$('dKnow').onclick=()=>{setBox(q,box(q)+1);shown=false;cur=null;render()};$('dNo').onclick=()=>{setBox(q,0);shown=false;cur=null;render()}}
+  else $('dShow').onclick=()=>{shown=true;render()};
+}
+$('dSet').onchange=()=>{cur=null;shown=false;render()};
+$('dReset').onclick=()=>{const b=$('dReset');if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно?';setTimeout(()=>{delete b.dataset.s;b.textContent='Сбросить'},3000);return}store('kz1_drill',{});cur=null;shown=false;delete b.dataset.s;b.textContent='Сбросить';render()};
+document.querySelector('.tab[data-v=drill]').addEventListener('click',()=>{render()});
+}
 let DP=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('inst').classList.remove('hide')});
 $('instBtn').onclick=async()=>{if(!DP)return;DP.prompt();await DP.userChoice;DP=null;$('inst').classList.add('hide')};
