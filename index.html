@@ -227,7 +227,8 @@ function finish(timeout){
   const h=store('kz1_hist')||[];h.push(pct);store('kz1_hist',h.slice(-20));
   const st=store('kz1_topic')||{};S.qs.forEach((q,k)=>{const s=st[q.t]||{n:0,ok:0};s.n++;if(S.ans[k]===0)s.ok++;st[q.t]=s});store('kz1_topic',st);
   $('rpct').textContent=pct+'%';$('rpct').style.color=pct>=60?'var(--e)':'var(--bad)';
-  $('rtxt').innerHTML=`${ok} из 25 верно${timeout?' · время вышло':''}<br>${pct>=60?'Цель 60% достигнута 🎯':`До цели: ещё ${15-ok} правильных`}`;
+  const W={e:1,m:2,h:3};let tot=0,got=0;S.qs.forEach((q,k)=>{tot+=W[q.d];if(S.ans[k]===0)got+=W[q.d]});const wp=Math.round(got/tot*100);
+  $('rtxt').innerHTML=`${ok} из 25 верно${timeout?' · время вышло':''}<br>По звёздам (★ лёгкий, ★★ средний, ★★★ сложный): <b>${wp}%</b><br>${pct>=60?'Цель 60% достигнута 🎯':`До цели: ещё ${15-ok} правильных`}`;
   const by=(f)=>{const m={};S.qs.forEach((q,k)=>{const key=f(q);m[key]=m[key]||{n:0,ok:0};m[key].n++;if(S.ans[k]===0)m[key].ok++});return m};
   const bd=by(q=>q.d);$('rdiff').innerHTML=['e','m','h'].map(d=>bd[d]?`<tr><td><span class="badge d-${d}">${DN[d]}</span></td><td>${bd[d].ok} / ${bd[d].n}</td></tr>`:'').join('');
   const bt=by(q=>q.t);$('rtop').innerHTML=Object.entries(bt).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>`<tr><td style="color:${v.ok/v.n<0.6?'var(--bad)':'inherit'}">${TOPICS[t].ru}</td><td>${v.ok} / ${v.n}</td></tr>`).join('');
