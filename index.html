@@ -71,7 +71,7 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <body>
 <div class="wrap">
 <h1>Қазақ тілі-1 · тренажёр</h1>
-<div class="sub">Банк: <span id="bankN"></span> вопросов из файла кафедры (2026–2027). Каждый тест — 25 случайных: 8 лёгких · 8 средних · 9 сложных, 30 минут.</div>
+<div class="sub">Банк: <span id="bankN"></span> вопросов из файла кафедры (2026–2027). Каждый тест — 25 случайных: 8 лёгких ★ · 8 средних ★★ · 9 сложных ★★★, 30 минут. Оценка по баллам: ★ = 1, ★★ = 2, ★★★ = 3 (всего 51), проходной 60% ≈ 31 балл.</div>
 
 <div class="card hide" id="inst" style="margin-top:0"><div class="row" style="justify-content:space-between"><span><b>Установить как приложение</b><br><span class="goal">Работает без интернета</span></span><button class="btn small" id="instBtn">Установить</button></div></div>
 <div class="card hide" id="ios" style="margin-top:0"><span class="goal">iPhone: Safari → «Поделиться» → «На экран Домой».</span></div>
@@ -122,7 +122,7 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <!-- RESULT -->
 <div id="v-res" class="hide">
  <div class="card" style="text-align:center">
-  <div class="goal">Результат</div>
+  <div class="goal">Результат (по баллам: ★1, ★★2, ★★★3)</div>
   <div class="big" id="rpct"></div>
   <div id="rtxt"></div>
  </div>
@@ -135,7 +135,7 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <!-- DRILL -->
 <div id="v-drill" class="hide">
  <div class="card">
-  <div class="row"><select id="dSet"><option value="pri">Приоритет: самое лёгкое (~124)</option><option value="all">Все вопросы (288)</option></select><button class="btn sec small" id="dReset">Сбросить</button></div>
+  <div class="row"><select id="dSet"><option value="pri">Приоритет: лёгкое + выгодное (~124)</option><option value="hard">Только сложные ★★★ (по 3 балла)</option><option value="all">Все вопросы (288)</option></select><button class="btn sec small" id="dReset">Сбросить</button></div>
   <div class="bar"><i id="dProg" style="width:0"></i></div>
   <div class="goal" id="dStat"></div>
  </div>
@@ -161,6 +161,7 @@ const TOPICS={"septik": {"ru": "Падежи и окончания", "kz": "Се
 const GLOSS=[["сөз тудырушы", "словообразующий"], ["түрлендіруші", "формоизменяющий"], ["салыстырмалы", "сравнительная"], ["себеп-салдар", "причина-следствие"], ["аналитикалық", "аналитическая"], ["дүниеге келу", "рождение"], ["көрсетіңіз", "укажите"], ["белгілеңіз", "отметьте"], ["күшейтпелі", "усилительная"], ["субстантив", "перешедшее в сущ."], ["қарсылықты", "противительный"], ["көп мағына", "многозначное"], ["анықтаңыз", "определите"], ["қысқарған", "аббревиатура"], ["жалғаулық", "союз"], ["септеулік", "послелог"], ["еліктеуіш", "звукоподражание"], ["ескерткіш", "памятник"], ["түбірлес", "однокоренные"], ["біріккен", "слитное (сложное)"], ["тіркесті", "составное"], ["көмектес", "творительный"], ["тəуелдік", "притяжательность"], ["сын есім", "прилагательное"], ["сын есiм", "прилагательное"], ["зат есім", "существительное"], ["қатыстық", "относительное"], ["асырмалы", "превосходная"], ["демеулік", "частица"], ["толымсыз", "неполное"], ["бастауыш", "подлежащее"], ["бейнелеу", "образоподражание (вид)"], ["ерекшелі", "особенность"], ["табыңыз", "найдите"], ["белгіле", "отметь"], ["қосымша", "аффикс"], ["күрделі", "сложное"], ["қос сөз", "парное слово"], ["етістік", "глагол"], ["сапалық", "качественное"], ["күшейту", "усиление"], ["сұраулы", "вопросительное"], ["хабарлы", "повествовательное"], ["толымды", "полное"], ["жайылма", "распространённое"], ["еліктеу", "подражание"], ["тұрақты", "устойчивое"], ["синоним", "синоним"], ["антоним", "антоним"], ["аударма", "перевод"], ["баламас", "эквивалент"], ["құранды", "составной (глагол)"], ["ұзындық", "длина"], ["анықта", "определи"], ["сөйлем", "предложение"], ["тіркес", "словосочетание"], ["сөздер", "слова"], ["туынды", "производное"], ["жұрнақ", "суффикс"], ["жалғау", "окончание"], ["көптік", "множ. число"], ["жіктік", "лицо (личное)"], ["заттан", "перешедшее в сущ."], ["өтініш", "просьба"], ["атаулы", "назывное"], ["жақсыз", "безличное"], ["мезгіл", "время"], ["мөлшер", "количество"], ["сандық", "числовое"], ["дəстүр", "традиция"], ["кесене", "мавзолей"], ["мағына", "значение"], ["қызмет", "функция/служба"], ["жасалу", "образование"], ["үйлену", "свадьба"], ["қатар", "ряд"], ["түбір", "корень"], ["септі", "падеж"], ["барыс", "дательный"], ["табыс", "винительный/доход"], ["жатыс", "местный"], ["шығыс", "исходный"], ["шырай", "степень сравнения"], ["шылау", "служебное слово"], ["бұйры", "повелительное"], ["тілек", "пожелание"], ["лепті", "восклицательное"], ["жақты", "личное (с подлеж.)"], ["жалаң", "нераспространённое"], ["өлшем", "мера"], ["мақал", "пословица"], ["ғасыр", "век"], ["қадам", "шаг"], ["уақыт", "время"], ["атау", "именит./название"], ["ілік", "родительный"], ["салт", "обычай"], ["қала", "город"], ["реті", "порядок"], ["жағ", "лицо"], ["жыл", "год"]];
 const DN={e:'лёгкий',m:'средний',h:'сложный'};
 const LET='ABCDE';
+const ST={e:'★',m:'★★',h:'★★★'},WT={e:1,m:2,h:3};
 const $=id=>document.getElementById(id);
 $('bankN').textContent=BANK.length;
 
@@ -202,7 +203,7 @@ function tick(){if(!S||S.done)return;const ms=S.end-Date.now();if(ms<=0){finish(
 function renderQ(){
   const q=S.qs[S.i];
   $('qnum').textContent=`${S.i+1}/25`;
-  $('qbadge').innerHTML=`<span class="badge d-${q.d}">${DN[q.d]}</span>`;
+  $('qbadge').innerHTML=`<span class="badge d-${q.d}">${ST[q.d]} · ${WT[q.d]} б.</span>`;
   $('qtag').textContent=TOPICS[q.t].ru;
   $('qtext').textContent=q.q;
   $('qgl').innerHTML=gloss(q.q);
@@ -223,14 +224,14 @@ $('next').onclick=()=>{if(S.i<24){S.i++;renderQ()}else finish(false)};
 $('finish').onclick=()=>{const b=$('finish');const left=S.ans.filter(x=>x===null).length;if(left&&!b.dataset.sure){b.dataset.sure=1;b.textContent=`Без ответа: ${left}. Нажми ещё раз, чтобы завершить`;setTimeout(()=>{delete b.dataset.sure;b.textContent='Завершить тест'},4000);return}finish(false)};
 function finish(timeout){
   if(S.done)return;S.done=true;clearInterval(TI);
-  const ok=S.qs.filter((q,k)=>S.ans[k]===0).length,pct=Math.round(ok/25*100);
+  const ok=S.qs.filter((q,k)=>S.ans[k]===0).length;let tot=0,got=0;S.qs.forEach((q,k)=>{tot+=WT[q.d];if(S.ans[k]===0)got+=WT[q.d]});const pct=Math.round(got/tot*100);
   const h=store('kz1_hist')||[];h.push(pct);store('kz1_hist',h.slice(-20));
   const st=store('kz1_topic')||{};S.qs.forEach((q,k)=>{const s=st[q.t]||{n:0,ok:0};s.n++;if(S.ans[k]===0)s.ok++;st[q.t]=s});store('kz1_topic',st);
   $('rpct').textContent=pct+'%';$('rpct').style.color=pct>=60?'var(--e)':'var(--bad)';
-  const W={e:1,m:2,h:3};let tot=0,got=0;S.qs.forEach((q,k)=>{tot+=W[q.d];if(S.ans[k]===0)got+=W[q.d]});const wp=Math.round(got/tot*100);
-  $('rtxt').innerHTML=`${ok} из 25 верно${timeout?' · время вышло':''}<br>По звёздам (★ лёгкий, ★★ средний, ★★★ сложный): <b>${wp}%</b><br>${pct>=60?'Цель 60% достигнута 🎯':`До цели: ещё ${15-ok} правильных`}`;
+  const need=Math.ceil(tot*0.6)-got;
+  $('rtxt').innerHTML=`${got} из ${tot} баллов · ${ok} из 25 вопросов верно${timeout?' · время вышло':''}<br>${pct>=60?'Цель 60% достигнута 🎯':`До цели не хватает ${need} б. (≈ ${Math.ceil(need/3)} сложных или ${need} лёгких)`}`;
   const by=(f)=>{const m={};S.qs.forEach((q,k)=>{const key=f(q);m[key]=m[key]||{n:0,ok:0};m[key].n++;if(S.ans[k]===0)m[key].ok++});return m};
-  const bd=by(q=>q.d);$('rdiff').innerHTML=['e','m','h'].map(d=>bd[d]?`<tr><td><span class="badge d-${d}">${DN[d]}</span></td><td>${bd[d].ok} / ${bd[d].n}</td></tr>`:'').join('');
+  const bd=by(q=>q.d);$('rdiff').innerHTML=['e','m','h'].map(d=>bd[d]?`<tr><td><span class="badge d-${d}">${ST[d]} · ${WT[d]} б.</span></td><td>${bd[d].ok} / ${bd[d].n} вопр. = ${bd[d].ok*WT[d]} б.</td></tr>`:'').join('');
   const bt=by(q=>q.t);$('rtop').innerHTML=Object.entries(bt).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>`<tr><td style="color:${v.ok/v.n<0.6?'var(--bad)':'inherit'}">${TOPICS[t].ru}</td><td>${v.ok} / ${v.n}</td></tr>`).join('');
   const ms=S.qs.map((q,k)=>[q,S.ans[k]]).filter(([q,a])=>a!==0);
   $('rmist').innerHTML=ms.length?ms.map(([q,a])=>`<div class="mist"><div style="font-weight:600">${esc(q.q)}</div>${a!==null?`<div class="w">${esc(q.o[a])}</div>`:'<div class="goal">нет ответа</div>'}<div class="c">✓ ${esc(q.o[0])}</div><div class="goal">${TOPICS[q.t].short}</div></div>`).join(''):'<p>Ошибок нет 👏</p>';
@@ -245,7 +246,7 @@ $('rules').innerHTML=`<div class="card goal" style="margin-top:0">Это гла�
 $('sTopic').innerHTML='<option value="">Все темы</option>'+Object.entries(TOPICS).map(([k,T])=>`<option value="${k}">${T.ru}</option>`).join('');
 function renderStudy(){const t=$('sTopic').value,d=$('sDiff').value;
   const list=BANK.filter(q=>(!t||q.t===t)&&(!d||q.d===d));
-  $('slist').innerHTML=`<div class="goal">${list.length} вопросов. Правильный ответ выделен зелёным.</div>`+list.map(q=>`<div class="card"><div class="row"><span class="badge d-${q.d}">${DN[q.d]}</span><span class="tag">${TOPICS[q.t].ru}</span><span class="goal">№${q.n} в файле</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div><div><span class="c" style="color:var(--e);font-weight:700">✓ ${esc(q.o[0])}</span></div><div class="goal" style="margin-top:4px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div>${q.note?`<div class="goal">${q.note}</div>`:''}</div>`).join('')}
+  $('slist').innerHTML=`<div class="goal">${list.length} вопросов. Правильный ответ выделен зелёным.</div>`+list.map(q=>`<div class="card"><div class="row"><span class="badge d-${q.d}">${ST[q.d]} · ${WT[q.d]} б.</span><span class="tag">${TOPICS[q.t].ru}</span><span class="goal">№${q.n} в файле</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div><div><span class="c" style="color:var(--e);font-weight:700">✓ ${esc(q.o[0])}</span></div><div class="goal" style="margin-top:4px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div>${q.note?`<div class="goal">${q.note}</div>`:''}</div>`).join('')}
 $('sTopic').onchange=renderStudy;$('sDiff').onchange=renderStudy;renderStudy();
 
 {
@@ -254,13 +255,13 @@ let Q=[],cur=null,shown=false;
 const key=q=>'d'+q.n;
 function box(q){const s=store('kz1_drill')||{};return s[key(q)]||0}
 function setBox(q,b){const s=store('kz1_drill')||{};s[key(q)]=b;store('kz1_drill',s)}
-function deck(){const all=$('dSet').value==='all';return BANK.filter(q=>all||PRI.includes(q.t))}
+function deck(){const v=$('dSet').value;return BANK.filter(q=>v==='all'||(v==='hard'?q.d==='h':PRI.includes(q.t)))}
 function next(){
   const D=deck();const s=store('kz1_drill')||{};
   const open=D.filter(q=>(s[key(q)]||0)<3);
   if(!open.length){cur=null;return}
   const learning=open.filter(q=>(s[key(q)]||0)>0||(s[key(q)]===0&&q.seen));
-  const fresh=open.filter(q=>s[key(q)]===undefined);
+  const fresh=open.filter(q=>s[key(q)]===undefined).sort((a,b)=>WT[b.d]-WT[a.d]);
   const weak=open.filter(q=>s[key(q)]===0);
   const pool=[];
   if(weak.length)pool.push(...weak.slice(0,6));
@@ -278,7 +279,7 @@ function render(){
   if(!cur){next()}
   if(!cur){$('dCard').innerHTML='<b>Всё выучено 🎉</b><div class="goal">Теперь проходи тесты на вкладке «Тест».</div>';$('dBtns').innerHTML='';return}
   const q=cur;
-  $('dCard').innerHTML=`<div class="row"><span class="badge d-${q.d}">${DN[q.d]}</span><span class="tag">${TOPICS[q.t].ru}</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div>`+
+  $('dCard').innerHTML=`<div class="row"><span class="badge d-${q.d}">${ST[q.d]} · ${WT[q.d]} б.</span><span class="tag">${TOPICS[q.t].ru}</span></div><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div>`+
    (shown?`<div class="exp"><b>Ответ: ${esc(q.o[0])}</b>${q.note?'<br>'+q.note:''}<div class="goal" style="margin-top:6px">Неверные: ${q.o.slice(1).map(esc).join(' · ')}</div></div>`:'');
   $('dBtns').innerHTML=shown?'<button class="btn" id="dKnow">Знаю ✓</button><button class="btn sec" id="dNo">Не знаю ✗</button>':'<button class="btn" id="dShow">Показать ответ</button>';
   if(shown){$('dKnow').onclick=()=>{setBox(q,box(q)+1);shown=false;cur=null;render()};$('dNo').onclick=()=>{setBox(q,0);shown=false;cur=null;render()}}
