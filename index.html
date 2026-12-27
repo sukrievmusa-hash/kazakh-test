@@ -65,6 +65,13 @@ summary{cursor:pointer;font-weight:700}
 .mist .c{color:var(--e);font-weight:600}.mist .w{color:var(--bad);text-decoration:line-through}
 label.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin:6px 0}
 .hide{display:none}
+.tabs .tab{font-size:13px;padding:10px 4px}
+.tp{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.tp b{display:block}.tp .goal{white-space:nowrap}
+.tp.done{border-color:var(--e);background:#e8f5ec}
+.ans-box{border:2px solid var(--acc);background:var(--acc2);border-radius:12px;padding:10px 14px;margin:10px 0}
+.ans-box div{margin:6px 0}
+.rule table{display:block;overflow-x:auto}
 select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px;max-width:100%}
 </style>
 </head>
@@ -76,14 +83,18 @@ select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:15px
 <div class="card hide" id="inst" style="margin-top:0"><div class="row" style="justify-content:space-between"><span><b>Установить как приложение</b><br><span class="goal">Работает без интернета</span></span><button class="btn small" id="instBtn">Установить</button></div></div>
 <div class="card hide" id="ios" style="margin-top:0"><span class="goal">iPhone: Safari → «Поделиться» → «На экран Домой».</span></div>
 <div class="tabs" id="tabs">
- <div class="tab on" data-v="home">Тест</div>
+ <div class="tab on" data-v="learn">По темам</div>
+ <div class="tab" data-v="home">Тест</div>
  <div class="tab" data-v="drill">Зубрёжка</div>
- <div class="tab" data-v="rules">Закономерности</div>
+ <div class="tab" data-v="rules">Правила</div>
  <div class="tab" data-v="study">Все вопросы</div>
 </div>
 
+<!-- LEARN -->
+<div id="v-learn"></div>
+
 <!-- HOME -->
-<div id="v-home">
+<div id="v-home" class="hide">
  <div class="card">
   <div class="row" style="justify-content:space-between">
    <div><div class="goal">Цель</div><div style="font-size:26px;font-weight:800">60%+ <span style="font-size:14px;color:var(--mute);font-weight:500">(15 из 25)</span></div></div>
@@ -175,7 +186,7 @@ function gloss(text){
 }
 
 // ---------- views
-function show(v){['home','quiz','res','rules','study','drill'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+function show(v){['learn','home','quiz','res','rules','study','drill'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='quiz'||v==='res')&&t.dataset.v==='home'));window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='home'&&S&&!S.done){show('quiz');return} show(t.dataset.v)});
 
@@ -288,6 +299,60 @@ function render(){
 $('dSet').onchange=()=>{cur=null;shown=false;render()};
 $('dReset').onclick=()=>{const b=$('dReset');if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно?';setTimeout(()=>{delete b.dataset.s;b.textContent='Сбросить'},3000);return}store('kz1_drill',{});cur=null;shown=false;delete b.dataset.s;b.textContent='Сбросить';render()};
 document.querySelector('.tab[data-v=drill]').addEventListener('click',()=>{render()});
+}
+// ---------- по темам: правило -> все вопросы темы -> следующая тема
+{
+const ORDER=['tuyndy','septik','tauel','shyray','shylau','kurdeli','elik','synesim','soilem_maqsat','soilem_qurylym','tubir','zattanu','etistik','molsher','olshem','leksika','tr','salt','tarih'];
+const HOW={
+tuyndy:[['Бери суффикс','-шы/-ші, -лық/-лік/-дық/-дік, -шық, -ым/-ім, -ма/-ме, -ғыш, -дас, -паз'],['Не бери окончания','-лар, -ның, -ға, -да, -мен, -ды: новое слово не получается'],['Если спрашивают «түрлендіруші»','-шік, -ша, -дау (үйшік, кітапша)']],
+septik:[['Ілік (чей?)','-ның, -нің, -дың, -дің, -тың, -тің'],['Барыс (куда? кому?)','-ға, -ге, -қа, -ке, -не'],['Табыс (кого? что?)','-ны, -ні, -ды, -ді, -ты, -ті'],['Жатыс (где?)','-да, -де, -та, -те'],['Шығыс (откуда?)','-дан, -ден, -тан, -тен, -нан'],['Көмектес (с кем?)','-мен, -бен, -пен'],['Атау','окончания нет'],['Көптік (много)','-лар, -лер, -дар, -дер, -тар, -тер'],['Жіктік (я, ты)','-мын (я), -сың (ты), -мыз (мы)']],
+tauel:[['Мой','-ым, -ім (кітабым)'],['Твой / Ваш','-ың, -ің / -ыңыз, -іңіз'],['Его, её','-ы, -і, -сы, -сі (досы)'],['Наш','-ымыз, -іміз'],['Порядок','корень, көптік, тәуелдік, септік']],
+shyray:[['Салыстырмалы (чуть, более)','-рақ, -рек, -лау, -леу, -дау, -шыл (үлкенірек)'],['Күшейтпелі (очень-очень)','повтор слога: қып-қызыл, аппақ'],['Асырмалы (самый)','өте, аса, тым + слово'],['Жай','без добавок: биік']],
+shylau:[['Жалғаулық (союз)','және, бірақ, немесе, алайда, сондықтан'],['Септеулік (послелог)','үшін, дейін, кейін, бері, арқылы, туралы'],['Демеулік (частица)','ғана, тек, ғой, -ақ']],
+kurdeli:[['Біріккен','слитно: тасбақа, аққу'],['Қос сөз','через дефис: ата-ана'],['Қысқарған','буквы: ҰБТ, ТМД'],['Тіркесті','раздельно: ауыл шаруашылығы']],
+elik:[['Еліктеуіш: звук, слышно','тарс, тық-тық, сылқ, гүрс, саңқ'],['Бейнелеуіш: вид, видно','талтаң, ербең, бүгжең, бұлтың, жалт']],
+synesim:[['Сапалық (сам признак)','ақ, үлкен, биік: без суффикса'],['Қатыстық (от предмета)','-лы, -лі, -ды, -ді, -ты, -ті, -гі (таулы)']],
+soilem_maqsat:[['Бұйрықты (приказ, просьба)','оқы!, ішіңіз, -шы/-ші, -сын/-сін'],['Сұраулы','вопрос: қандай? не?'],['Лепті','восклицание: қандай тамаша!'],['Хабарлы','просто факт']],
+soilem_qurylym:[['Атаулы','только название: «Алтын күз.»'],['Жақсыз','деятеля нет: «болмайды»'],['Толымсыз','что-то пропущено, диалог'],['Жайылма','есть второстепенные члены']],
+tubir:[['Негізгі түбір','без суффикса: дәстүр, дарын'],['Туынды түбір','с суффиксом: көмекші'],['Түбірлес','один корень и смысл: бас, басшы, бастық']],
+zattanu:[['Признак','прилагательное с окончанием и без существительного после: жақсының, жақсыдан']],
+etistik:[['Құранды','слово + ету / болу: қызмет ету'],['Аналитикалық форма','-ып/-іп + отыр, жатыр, тұр: жазып отыр']],
+molsher:[['Мөлшер (неточное количество)','бірнеше, көптеген, талай, жарты, ширек']],
+olshem:[['Длина','елі, қарыс, сүйем, құлаш'],['Время','сүт пісірім (коротко), ет асым'],['Вечер / полдень','қас қарайған кезде / күн төбеге көтерілгенде']],
+leksika:[['Синоним','похожий смысл'],['Антоним','противоположный'],['Көп мағына','часть тела в переносном смысле: көзі, аяғы']],
+tr:[['Учить парами','ар-ұждан: совесть; намыс: честь; табыс: доход']],
+salt:[['Здесь правило не поможет','запоминай пары «вопрос: ответ»']],
+tarih:[['Здесь правило не поможет','запоминай цифры и названия']]};
+let t=null,Q=[],ans=null,order=[],wrong=0,total=0;
+const V=$('v-learn');
+const done=()=>store('kz1_learn')||{};
+const of=k=>BANK.filter(q=>q.t===k);
+const name=k=>TOPICS[k].ru;
+const top=()=>window.scrollTo(0,0);
+const howHTML=k=>'<div class="ans-box"><b>Как отвечать</b>'+HOW[k].map(r=>`<div><b>${r[0]}:</b> ${r[1]}</div>`).join('')+'</div>';
+function list(){t=null;const d=done();
+  V.innerHTML='<p class="goal">Выбери тему: сначала правило, потом все её вопросы. Ошибки повторяются, пока не ответишь верно.</p>'+
+  ORDER.map((k,i)=>`<button class="tp${d[k]?' done':''}" data-k="${k}"><span><b>${i+1}. ${name(k)}</b><span class="goal">${TOPICS[k].kz}</span></span><span class="goal">${d[k]?'✓ ':''}${of(k).length} в.</span></button>`).join('');
+  V.querySelectorAll('.tp').forEach(b=>b.onclick=()=>rule(b.dataset.k));top()}
+function rule(k){t=k;
+  V.innerHTML=`<button class="btn sec small" id="lBack">← Темы</button><div class="card rule"><h2 style="margin:0 0 4px;font-size:19px">${name(k)}</h2><div class="goal">${TOPICS[k].kz}</div>${howHTML(k)}<details><summary>Подробнее с примерами</summary>${TOPICS[k].long}</details></div><button class="btn" id="lGo">Решать все вопросы (${of(k).length})</button>`;
+  $('lBack').onclick=list;$('lGo').onclick=()=>{Q=shuffle(of(k));total=Q.length;wrong=0;card()};top()}
+function card(){ans=null;order=shuffle([0,1,2,3,4].slice(0,Q[0].o.length));draw();top()}
+function draw(){const q=Q[0],left=new Set(Q.map(x=>x.n)).size;
+  V.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn sec small" id="lBack">← Темы</button><span class="goal">Выучено ${total-left} из ${total}</span></div><div class="bar"><i style="width:${(total-left)/total*100}%"></i></div>
+  <details><summary>Подсмотреть правило</summary>${howHTML(t)}</details>
+  <div class="card"><div class="qtext">${esc(q.q)}</div><div class="gl">${gloss(q.q)}</div>${order.map((o,k)=>{let c='opt';if(ans!==null){if(o===0)c+=' ok';else if(o===ans)c+=' no'}return `<button class="${c}" data-o="${o}"><span class="l">${LET[k]})</span>${esc(q.o[o])}</button>`}).join('')}
+  ${ans===null?'':`<div class="exp ${ans?'wrong':''}"><b>${ans?'❌ Неверно. Вопрос вернётся':'✅ Верно'}</b>${ans?'<br>Правильно: <b>'+esc(q.o[0])+'</b>':''}${q.note?'<br>'+q.note:''}</div>`}</div>
+  ${ans===null?'':'<button class="btn" id="lNext">Дальше →</button>'}`;
+  $('lBack').onclick=list;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans!==null)return;ans=+b.dataset.o;if(ans)wrong++;draw()});
+  if(ans!==null)$('lNext').onclick=()=>{const x=Q.shift();if(ans)Q.splice(Math.min(3,Q.length),0,x);Q.length?card():finishTopic()}}
+function finishTopic(){const d=done();d[t]=1;store('kz1_learn',d);
+  const i=ORDER.indexOf(t),next=[...ORDER.slice(i+1),...ORDER.slice(0,i)].find(k=>!d[k]);
+  V.innerHTML=`<div class="card" style="text-align:center"><div class="big">✓</div><b>Тема «${name(t)}» пройдена</b><div class="goal">Вопросов: ${total}. Ошибок: ${wrong}.</div></div><div class="row">${next?`<button class="btn" id="lNextT">Следующая: ${name(next)}</button>`:''}<button class="btn sec" id="lAgain">Повторить тему</button><button class="btn sec" id="lBack">Все темы</button></div>`;
+  if(next)$('lNextT').onclick=()=>rule(next);$('lAgain').onclick=()=>rule(t);$('lBack').onclick=list;top()}
+list();
+document.querySelector('.tab[data-v=learn]').addEventListener('click',()=>{if(!t)list()});
 }
 let DP=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('inst').classList.remove('hide')});
